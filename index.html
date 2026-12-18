@@ -108,10 +108,10 @@
             class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm sm:text-base font-mono bg-slate-50 leading-relaxed"
           ></textarea>
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <button type="button" id="sampleTestBtn" class="relative z-10 pointer-events-auto touch-manipulation border border-slate-300 text-slate-700 hover:bg-slate-100 text-base sm:text-lg font-semibold px-4 py-2.5 rounded-lg cursor-pointer">
+            <button type="button" id="sampleTestBtn" onclick="window.handleSampleTestClick()" class="relative z-10 pointer-events-auto touch-manipulation border border-slate-300 text-slate-700 hover:bg-slate-100 text-base sm:text-lg font-semibold px-4 py-2.5 rounded-lg cursor-pointer">
               샘플 테스트
             </button>
-            <button type="button" id="reparseBtn" class="relative z-10 pointer-events-auto touch-manipulation bg-slate-800 hover:bg-slate-900 active:bg-slate-950 text-white text-base sm:text-lg font-bold px-5 py-2.5 rounded-lg cursor-pointer">
+            <button type="button" id="reparseBtn" onclick="window.handleReparseClick()" class="relative z-10 pointer-events-auto touch-manipulation bg-slate-800 hover:bg-slate-900 active:bg-slate-950 text-white text-base sm:text-lg font-bold px-5 py-2.5 rounded-lg cursor-pointer">
               원문으로 다시 추출
             </button>
           </div>
@@ -158,7 +158,7 @@
           </div>
           <div class="flex gap-2">
             <button type="button" id="clearFormBtn" class="border border-slate-300 text-slate-700 hover:bg-slate-100 text-sm sm:text-base font-medium px-4 py-2 rounded-lg">입력 초기화</button>
-            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm sm:text-base font-semibold px-4 py-2 rounded-lg">저장 및 사진 삭제</button>
+            <button type="submit" id="submitFormBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm sm:text-base font-semibold px-4 py-2 rounded-lg">저장 및 사진 삭제</button>
           </div>
         </div>
       </form>
@@ -176,7 +176,10 @@
       </div>
       <div id="modalBody" class="space-y-2 text-base"></div>
       <div class="mt-4 pt-3 border-t border-slate-200 flex justify-between">
-        <button type="button" id="deleteItemBtn" class="bg-red-600 hover:bg-red-700 text-white text-base font-medium px-4 py-2 rounded-lg">삭제</button>
+        <div class="flex gap-2">
+          <button type="button" id="editItemBtn" class="bg-blue-600 hover:bg-blue-700 text-white text-base font-medium px-4 py-2 rounded-lg">수정</button>
+          <button type="button" id="deleteItemBtn" class="bg-red-600 hover:bg-red-700 text-white text-base font-medium px-4 py-2 rounded-lg">삭제</button>
+        </div>
         <button type="button" id="closeModalBtn2" class="border border-slate-300 text-slate-700 text-base px-4 py-2 rounded-lg">확인</button>
       </div>
     </div>
@@ -212,7 +215,11 @@
     const STORAGE_KEY = 'aircraft_flight_cabin_logs_v1';
     let logs = [];
     let draftFilters = { REG: '', ATA: '' };
+      editingLogId = null;
+      const submitBtnReset = document.getElementById('submitFormBtn');
+      if (submitBtnReset) submitBtnReset.textContent = '저장 및 사진 삭제';
     let selectedModalId = null;
+    let editingLogId = null;
 
     const tailFilter = document.getElementById('tailFilter');
     const ataFilter = document.getElementById('ataFilter');
@@ -365,7 +372,11 @@
             <div><div class="text-xs sm:text-sm font-semibold text-slate-500">M Procedure</div><div class="text-base sm:text-lg font-bold text-slate-900">${escapeHtml(item.M_PROCEDURE || 'N/A')}</div></div>
             <div><div class="text-xs sm:text-sm font-semibold text-slate-500">AUTH</div><div class="text-base sm:text-lg font-bold text-slate-900">${escapeHtml(item.AUTH || 'N/A')}</div></div>
           </div>
-          <button type="button" onclick="openDetail('${escapeHtml(item.id)}')" class="border-2 border-emerald-600 text-emerald-700 hover:bg-emerald-50 font-bold text-base px-4 py-2 rounded-lg">로그 상세 확인</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openDetail('${escapeHtml(item.id)}')" class="border-2 border-emerald-600 text-emerald-700 hover:bg-emerald-50 font-bold text-base px-4 py-2 rounded-lg">로그 상세 확인</button>
+            <button type="button" onclick="editLog('${escapeHtml(item.id)}')" class="border-2 border-blue-600 text-blue-700 hover:bg-blue-50 font-bold text-base px-4 py-2 rounded-lg">수정</button>
+            <button type="button" onclick="deleteLogDirect('${escapeHtml(item.id)}')" class="border-2 border-red-600 text-red-700 hover:bg-red-50 font-bold text-base px-4 py-2 rounded-lg">삭제</button>
+          </div>
         </div>
       `).join('');
     }
@@ -542,6 +553,43 @@
       }
     }
 
+    
+    window.handleReparseClick = handleReparseClick;
+    window.handleSampleTestClick = handleSampleTestClick;
+
+    window.editLog = function (id) {
+      const target = logs.find((i) => i.id === id);
+      if (!target) return;
+      editingLogId = id;
+      const fields = ['REG', 'ISSUE_DATE', 'FML_NO', 'ATA', 'FLIGHT_NO', 'SECTOR', 'MEL_CDL_NEF', 'CAT', 'DUE_DATE', 'M_PROCEDURE', 'AUTH', 'MALFUNCTION', 'ACTION_TAKEN'];
+      fields.forEach((f) => {
+        const el = document.getElementById(f);
+        if (el) {
+          el.value = target[f] || '';
+          if (el.tagName === 'TEXTAREA') autoResizeTextarea(el);
+        }
+      });
+      const submitBtn = document.getElementById('submitFormBtn');
+      if (submitBtn) submitBtn.textContent = '수정 내용 저장';
+      setStatus(`수정 모드: ${target.REG || '선택된 로그'} 내용을 고친 뒤 [수정 내용 저장]을 누르세요.`, 'info');
+      logForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    window.deleteLogDirect = function (id) {
+      if (!confirm('이 로그를 삭제할까요?')) return;
+      logs = logs.filter((i) => i.id !== id);
+      if (editingLogId === id) {
+        editingLogId = null;
+        logForm.reset();
+        const submitBtn = document.getElementById('submitFormBtn');
+        if (submitBtn) submitBtn.textContent = '저장 및 사진 삭제';
+      }
+      saveLogs();
+      refreshFilters();
+      renderLogs();
+      setStatus('선택한 로그를 삭제했습니다.', 'info');
+    };
+
     function handleSampleTestClick() {
       const sample = [
         'REG: HL8596  ISSUE DATE: 18 DEC 2026  FML NO: K017965  ATA: 25-60',
@@ -618,6 +666,13 @@
     document.getElementById('closeModalBtn').addEventListener('click', closeModal);
     document.getElementById('closeModalBtn2').addEventListener('click', closeModal);
 
+    document.getElementById('editItemBtn').addEventListener('click', () => {
+      if (!selectedModalId) return;
+      const id = selectedModalId;
+      closeModal();
+      window.editLog(id);
+    });
+
     document.getElementById('deleteItemBtn').addEventListener('click', () => {
       if (!selectedModalId) return;
       logs = logs.filter((i) => i.id !== selectedModalId);
@@ -631,6 +686,9 @@
     document.getElementById('clearFormBtn').addEventListener('click', () => {
       logForm.reset();
       draftFilters = { REG: '', ATA: '' };
+      editingLogId = null;
+      const submitBtnReset = document.getElementById('submitFormBtn');
+      if (submitBtnReset) submitBtnReset.textContent = '저장 및 사진 삭제';
       updateOcrDrawer('');
       purgeTempPhoto();
       autoResizeTextarea(document.getElementById('MALFUNCTION'));
@@ -691,8 +749,25 @@
         MALFUNCTION: (fd.get('MALFUNCTION') || '').trim().toUpperCase(),
         ACTION_TAKEN: (fd.get('ACTION_TAKEN') || '').trim().toUpperCase(),
       };
-      logs.unshift(record);
+      if (editingLogId) {
+        const idx = logs.findIndex((i) => i.id === editingLogId);
+        if (idx !== -1) {
+          record.id = editingLogId;
+          record.createdAt = logs[idx].createdAt || record.createdAt;
+          logs[idx] = record;
+        } else {
+          logs.unshift(record);
+        }
+        editingLogId = null;
+        const submitBtnDone = document.getElementById('submitFormBtn');
+        if (submitBtnDone) submitBtnDone.textContent = '저장 및 사진 삭제';
+      } else {
+        logs.unshift(record);
+      }
       draftFilters = { REG: '', ATA: '' };
+      editingLogId = null;
+      const submitBtnReset = document.getElementById('submitFormBtn');
+      if (submitBtnReset) submitBtnReset.textContent = '저장 및 사진 삭제';
       saveLogs();
       purgeTempPhoto();
       updateOcrDrawer('');
