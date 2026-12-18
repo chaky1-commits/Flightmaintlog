@@ -8,138 +8,148 @@
   <title>Work Performed Status</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <style>
+    html {
+      font-size: 19px;
+    }
+    @media (max-width: 640px) {
+      html {
+        font-size: 18px;
+      }
+    }
+  </style>
 </head>
 <body class="bg-white text-slate-900 antialiased text-base">
-  <div class="max-w-3xl mx-auto px-3.5 py-5">
+  <div class="max-w-3xl mx-auto px-4 py-6">
     <!-- 최상단 타이틀 -->
-    <div class="flex items-center justify-between gap-2 mb-4">
-      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+    <div class="flex items-center justify-between gap-2 mb-5">
+      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
         Work Performed Status
       </h1>
       <button
         type="button"
         id="installAppBtn"
-        class="hidden bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shrink-0"
+        class="hidden bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-3.5 py-2 rounded-lg shrink-0"
       >
         앱 설치
       </button>
     </div>
 
     <!-- Tail No & ATA Chapter 드롭박스 -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4">
-      <div class="border border-slate-300 rounded-full px-4 py-2 bg-white flex items-center gap-2">
-        <span class="text-sm font-semibold text-slate-700 shrink-0">Tail No:</span>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+      <div class="border border-slate-300 rounded-full px-4 py-2.5 bg-white flex items-center gap-2">
+        <span class="text-base font-semibold text-slate-700 shrink-0">Tail No:</span>
         <select
           id="tailFilter"
-          class="w-full text-sm bg-transparent text-slate-900 font-semibold focus:outline-none"
+          class="w-full text-base bg-transparent text-slate-900 font-semibold focus:outline-none"
         >
           <option value="ALL">ALL</option>
         </select>
       </div>
 
-      <div class="border border-slate-300 rounded-full px-4 py-2 bg-white flex items-center gap-2">
-        <span class="text-sm font-semibold text-slate-700 shrink-0">ATA Chapter:</span>
+      <div class="border border-slate-300 rounded-full px-4 py-2.5 bg-white flex items-center gap-2">
+        <span class="text-base font-semibold text-slate-700 shrink-0">ATA Chapter:</span>
         <select
           id="ataFilter"
-          class="w-full text-sm bg-transparent text-slate-900 font-semibold focus:outline-none"
+          class="w-full text-base bg-transparent text-slate-900 font-semibold focus:outline-none"
         >
           <option value="ALL">ALL</option>
         </select>
       </div>
     </div>
 
-    <!-- 축소된 서브 헤더 -->
-    <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-4">
+    <!-- 서브 헤더 -->
+    <div class="flex items-center justify-between border-b border-slate-200 pb-2.5 mb-5">
       <div class="flex items-center gap-2">
-        <span class="inline-flex items-center justify-center w-5 h-5 rounded bg-blue-600 text-white text-xs font-bold">
+        <span class="inline-flex items-center justify-center w-6 h-6 rounded bg-blue-600 text-white text-sm font-bold">
           L
         </span>
-        <span class="text-sm sm:text-base font-bold text-slate-800 whitespace-nowrap">
+        <span class="text-base sm:text-lg font-bold text-slate-800 whitespace-nowrap">
           Aircraft Flight/Cabin Log
         </span>
       </div>
-      <span id="recordCount" class="text-sm font-bold text-emerald-700">0건</span>
+      <span id="recordCount" class="text-base font-bold text-emerald-700">0건</span>
     </div>
 
     <!-- 사진 업로드 및 자동 OCR 추출 영역 -->
-    <div class="border border-slate-200 rounded-xl p-3.5 sm:p-4 mb-5 bg-slate-50/60">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3">
+    <div class="border border-slate-200 rounded-xl p-4 sm:p-5 mb-6 bg-slate-50/60">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
         <div>
-          <label class="text-sm sm:text-base font-semibold text-slate-800 block">
+          <label class="text-lg font-semibold text-slate-800 block">
             정비 로그 사진 업로드
           </label>
-          <span class="text-xs text-slate-600">
+          <span class="text-sm text-slate-600">
             API 키 없이 브라우저 내 Tesseract.js OCR로 텍스트를 자동 추출합니다.
           </span>
         </div>
-        <div class="flex items-center gap-2">
-          <!-- 모바일 Chrome 호환: display:none 대신 버튼 클릭으로 직접 트리거 -->
-          <button
-            type="button"
-            id="photoSelectBtn"
-            class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-lg transition shrink-0"
+        <div class="flex items-center gap-2 shrink-0">
+          <label
+            for="photoInput"
+            class="cursor-pointer bg-blue-600 hover:bg-blue-700 text-white text-base font-semibold px-4 py-2.5 rounded-lg transition"
           >
             사진 선택
-          </button>
-          <input
-            id="photoInput"
-            type="file"
-            accept="image/*"
-            style="position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); border:0;"
-          />
+          </label>
+          <label
+            for="cameraInput"
+            class="cursor-pointer border border-blue-600 text-blue-700 hover:bg-blue-50 text-base font-semibold px-4 py-2.5 rounded-lg transition"
+          >
+            카메라
+          </label>
+          <input id="photoInput" type="file" accept="image/*" class="sr-only" />
+          <input id="cameraInput" type="file" accept="image/*" capture="environment" class="sr-only" />
         </div>
       </div>
 
       <!-- 공통 상태 메시지 바 -->
       <div
         id="statusBanner"
-        class="hidden mb-3 px-3 py-2 rounded-lg border border-blue-200 bg-blue-50 text-xs sm:text-sm font-medium text-blue-800 flex items-center justify-between gap-2"
+        class="hidden mb-4 px-3.5 py-2.5 rounded-lg border border-blue-200 bg-blue-50 text-sm sm:text-base font-medium text-blue-800 flex items-center justify-between gap-2"
       >
         <span id="extractStatus"></span>
-        <span id="statusTimestamp" class="text-xs text-blue-600 shrink-0"></span>
+        <span id="statusTimestamp" class="text-xs sm:text-sm text-blue-600 shrink-0"></span>
       </div>
 
       <!-- 임시 사진 미리보기 (저장 즉시 삭제됨) -->
-      <div id="tempPhotoBox" class="hidden mb-3">
-        <div class="flex items-center justify-between text-xs sm:text-sm text-slate-600 mb-1.5">
+      <div id="tempPhotoBox" class="hidden mb-4">
+        <div class="flex items-center justify-between text-sm text-slate-600 mb-1.5">
           <span id="tempPhotoName" class="truncate max-w-[75%]"></span>
-          <span class="text-xs text-slate-500">저장 시 즉시 삭제</span>
+          <span class="text-xs sm:text-sm text-slate-500">저장 시 즉시 삭제</span>
         </div>
-        <div id="ocrProgressWrap" class="hidden w-full bg-slate-200 rounded-full h-2 mb-2">
-          <div id="ocrProgressBar" class="bg-blue-600 h-2 rounded-full transition-all" style="width: 0%"></div>
+        <div id="ocrProgressWrap" class="hidden w-full bg-slate-200 rounded-full h-2.5 mb-2">
+          <div id="ocrProgressBar" class="bg-blue-600 h-2.5 rounded-full transition-all" style="width: 0%"></div>
         </div>
         <img
           id="tempPhotoImg"
           alt="임시 업로드 사진"
-          class="max-h-44 rounded-lg border border-slate-200 object-contain bg-white"
+          class="max-h-52 rounded-lg border border-slate-200 object-contain bg-white"
         />
       </div>
 
       <!-- OCR 원문 확인 및 재추출 드로어 -->
-      <details id="ocrDrawer" open class="mb-3.5 border border-slate-200 rounded-lg bg-white">
-        <summary class="cursor-pointer px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 flex items-center justify-between">
+      <details id="ocrDrawer" open class="mb-4 border border-slate-200 rounded-lg bg-white">
+        <summary class="cursor-pointer px-3.5 py-2.5 text-base font-semibold text-slate-700 flex items-center justify-between">
           <span>OCR 원문 확인 및 재추출</span>
-          <span id="ocrCharBadge" class="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">0자</span>
+          <span id="ocrCharBadge" class="text-sm font-bold px-2.5 py-0.5 rounded bg-slate-100 text-slate-700">0자</span>
         </summary>
-        <div class="p-3 border-t border-slate-100 space-y-2.5">
+        <div class="p-3.5 border-t border-slate-100 space-y-3">
           <textarea
             id="rawOcrText"
-            rows="5"
-            placeholder="사진을 선택하면 OCR 원문이 여기에 표시됩니다. 직접 입력/수정 후 [원문으로 다시 추출]을 누르세요."
-            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs sm:text-sm font-mono bg-slate-50 leading-relaxed"
+            rows="6"
+            placeholder="사진을 선택하거나 원문을 붙여넣은 뒤 [원문으로 다시 추출]을 누르세요."
+            class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm sm:text-base font-mono bg-slate-50 leading-relaxed"
           ></textarea>
           <div class="flex flex-wrap items-center justify-between gap-2">
             <button
               type="button"
               id="sampleTestBtn"
-              class="border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs sm:text-sm font-medium px-3 py-1.5 rounded-lg"
+              class="border border-slate-300 text-slate-700 hover:bg-slate-100 text-sm sm:text-base font-medium px-3.5 py-2 rounded-lg"
             >
               샘플 테스트
             </button>
             <button
               type="button"
               id="reparseBtn"
-              class="bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-lg"
+              class="bg-slate-800 hover:bg-slate-900 text-white text-sm sm:text-base font-semibold px-4 py-2 rounded-lg"
             >
               원문으로 다시 추출
             </button>
@@ -148,116 +158,110 @@
       </details>
 
       <!-- 추출/입력 폼 -->
-      <form id="logForm" class="space-y-3">
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+      <form id="logForm" class="space-y-3.5">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">REG</label>
-            <input id="REG" name="REG" type="text" placeholder="HL8596" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
+            <label class="block text-sm font-bold text-slate-700 mb-1">REG</label>
+            <input id="REG" name="REG" type="text" placeholder="HL8596" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-base bg-white" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">ISSUE DATE</label>
-            <input id="ISSUE_DATE" name="ISSUE_DATE" type="text" placeholder="2026-12-18" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
+            <label class="block text-sm font-bold text-slate-700 mb-1">ISSUE DATE</label>
+            <input id="ISSUE_DATE" name="ISSUE_DATE" type="text" placeholder="2026-12-18" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-base bg-white" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">FML NO</label>
-            <input id="FML_NO" name="FML_NO" type="text" placeholder="K017965" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
+            <label class="block text-sm font-bold text-slate-700 mb-1">FML NO</label>
+            <input id="FML_NO" name="FML_NO" type="text" placeholder="K017965" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-base bg-white" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">ATA</label>
-            <input id="ATA" name="ATA" type="text" placeholder="25" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">FLIGHT NO</label>
-            <input id="FLIGHT_NO" name="FLIGHT_NO" type="text" placeholder="RF301" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">SECTOR</label>
-            <input id="SECTOR" name="SECTOR" type="text" placeholder="ICN-KIX" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">MEL/CDL/NEF</label>
-            <input id="MEL_CDL_NEF" name="MEL_CDL_NEF" type="text" placeholder="N/A" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">CAT</label>
-            <input id="CAT" name="CAT" type="text" placeholder="C" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
+            <label class="block text-sm font-bold text-slate-700 mb-1">ATA</label>
+            <input id="ATA" name="ATA" type="text" placeholder="25" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-base bg-white" />
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">DUE DATE</label>
-            <input id="DUE_DATE" name="DUE_DATE" type="text" placeholder="2026-12-31" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
+            <label class="block text-sm font-bold text-slate-700 mb-1">FLIGHT NO</label>
+            <input id="FLIGHT_NO" name="FLIGHT_NO" type="text" placeholder="RF301" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-base bg-white" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">M Procedure</label>
-            <input id="M_PROCEDURE" name="M_PROCEDURE" type="text" placeholder="N/A" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
+            <label class="block text-sm font-bold text-slate-700 mb-1">SECTOR</label>
+            <input id="SECTOR" name="SECTOR" type="text" placeholder="ICN-KIX" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-base bg-white" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">AUTH</label>
-            <input id="AUTH" name="AUTH" type="text" placeholder="AMT" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
+            <label class="block text-sm font-bold text-slate-700 mb-1">MEL/CDL/NEF</label>
+            <input id="MEL_CDL_NEF" name="MEL_CDL_NEF" type="text" placeholder="N/A" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-base bg-white" />
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1">CAT</label>
+            <input id="CAT" name="CAT" type="text" placeholder="C" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-base bg-white" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1">DUE DATE</label>
+            <input id="DUE_DATE" name="DUE_DATE" type="text" placeholder="2026-12-31" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-base bg-white" />
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1">M Procedure</label>
+            <input id="M_PROCEDURE" name="M_PROCEDURE" type="text" placeholder="N/A" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-base bg-white" />
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1">AUTH</label>
+            <input id="AUTH" name="AUTH" type="text" placeholder="AMT" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-base bg-white" />
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Malfunction</label>
+          <label class="block text-sm font-bold text-slate-700 mb-1">Malfunction</label>
           <textarea
             id="MALFUNCTION"
             name="MALFUNCTION"
             rows="2"
             placeholder="EMERGENCY BELL L'T NOT ILLUMINATED"
-            class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white resize-y min-h-[56px] max-h-[124px] leading-snug"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-base bg-white resize-y min-h-[68px] max-h-[150px] leading-snug"
           ></textarea>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">ACTION TAKEN</label>
+          <label class="block text-sm font-bold text-slate-700 mb-1">ACTION TAKEN</label>
           <textarea
             id="ACTION_TAKEN"
             name="ACTION_TAKEN"
             rows="2"
             placeholder="CHECKED CIRCUIT AND APPLIED MEL"
-            class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white resize-y min-h-[56px] max-h-[124px] leading-snug"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-base bg-white resize-y min-h-[68px] max-h-[150px] leading-snug"
           ></textarea>
         </div>
 
-        <div class="flex flex-wrap justify-between items-center gap-2 pt-1">
+        <div class="flex flex-wrap justify-between items-center gap-2.5 pt-1">
           <div class="flex gap-2">
             <button
               type="button"
               id="exportJsonBtn"
-              class="border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs sm:text-sm font-medium px-3 py-1.5 rounded-lg"
+              class="border border-slate-300 text-slate-700 hover:bg-slate-100 text-sm sm:text-base font-medium px-3.5 py-2 rounded-lg"
             >
               JSON 백업
             </button>
-            <button
-              type="button"
-              id="importJsonBtn"
-              class="border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs sm:text-sm font-medium px-3 py-1.5 rounded-lg"
+            <label
+              for="importJsonInput"
+              class="cursor-pointer border border-slate-300 text-slate-700 hover:bg-slate-100 text-sm sm:text-base font-medium px-3.5 py-2 rounded-lg"
             >
               JSON 복원
-            </button>
-            <input
-              id="importJsonInput"
-              type="file"
-              accept=".json,application/json"
-              style="position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); border:0;"
-            />
+            </label>
+            <input id="importJsonInput" type="file" accept=".json,application/json" class="sr-only" />
           </div>
           <div class="flex gap-2">
             <button
               type="button"
               id="clearFormBtn"
-              class="border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs sm:text-sm font-medium px-3.5 py-1.5 rounded-lg"
+              class="border border-slate-300 text-slate-700 hover:bg-slate-100 text-sm sm:text-base font-medium px-4 py-2 rounded-lg"
             >
               입력 초기화
             </button>
             <button
               type="submit"
-              class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-4 py-1.5 rounded-lg"
+              class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm sm:text-base font-semibold px-4 py-2 rounded-lg"
             >
               저장 및 사진 삭제
             </button>
@@ -267,27 +271,27 @@
     </div>
 
     <!-- 날짜 역순 리스트 -->
-    <div id="logList" class="space-y-3"></div>
+    <div id="logList" class="space-y-3.5"></div>
   </div>
 
   <!-- 상세 확인 모달 -->
   <div id="detailModal" class="fixed inset-0 bg-black/40 hidden items-center justify-center p-3 z-50">
-    <div class="bg-white rounded-xl max-w-lg w-full p-4 sm:p-5 border border-slate-200 shadow-lg">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-2.5 mb-3">
-        <h2 class="text-base sm:text-lg font-bold text-slate-900">로그 상세 확인</h2>
-        <button id="closeModalBtn" class="text-sm text-slate-500 hover:text-slate-800">닫기</button>
+    <div class="bg-white rounded-xl max-w-lg w-full p-5 border border-slate-200 shadow-lg">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-3">
+        <h2 class="text-lg font-bold text-slate-900">로그 상세 확인</h2>
+        <button id="closeModalBtn" class="text-base text-slate-500 hover:text-slate-800">닫기</button>
       </div>
-      <div id="modalBody" class="space-y-2 text-sm"></div>
+      <div id="modalBody" class="space-y-2 text-base"></div>
       <div class="mt-4 pt-3 border-t border-slate-200 flex justify-between">
         <button
           id="deleteItemBtn"
-          class="bg-red-600 hover:bg-red-700 text-white text-sm font-medium px-3.5 py-1.5 rounded-lg"
+          class="bg-red-600 hover:bg-red-700 text-white text-base font-medium px-4 py-2 rounded-lg"
         >
           삭제
         </button>
         <button
           id="closeModalBtn2"
-          class="border border-slate-300 text-slate-700 text-sm px-3.5 py-1.5 rounded-lg"
+          class="border border-slate-300 text-slate-700 text-base px-4 py-2 rounded-lg"
         >
           확인
         </button>
@@ -296,14 +300,12 @@
   </div>
 
   <script>
-    // Service Worker 등록 (정식 PWA 설치용)
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
 
-    // 앱 설치 프롬프트 버튼 연동
     let deferredPrompt = null;
     const installAppBtn = document.getElementById('installAppBtn');
     window.addEventListener('beforeinstallprompt', (e) => {
@@ -331,8 +333,7 @@
     const logList = document.getElementById('logList');
     const logForm = document.getElementById('logForm');
     const photoInput = document.getElementById('photoInput');
-    const photoSelectBtn = document.getElementById('photoSelectBtn');
-    const importJsonBtn = document.getElementById('importJsonBtn');
+    const cameraInput = document.getElementById('cameraInput');
     const importJsonInput = document.getElementById('importJsonInput');
     const statusBanner = document.getElementById('statusBanner');
     const statusTimestamp = document.getElementById('statusTimestamp');
@@ -354,16 +355,6 @@
       JUL: '07', AUG: '08', SEP: '09', OCT: '10', NOV: '11', DEC: '12',
     };
 
-    // 모바일 Chrome 안정성: 버튼 클릭 시 file input 직접 호출
-    photoSelectBtn.addEventListener('click', () => {
-      photoInput.value = '';
-      photoInput.click();
-    });
-    importJsonBtn.addEventListener('click', () => {
-      importJsonInput.value = '';
-      importJsonInput.click();
-    });
-
     function setStatus(message, tone = 'info') {
       if (!message) {
         statusBanner.classList.add('hidden');
@@ -373,7 +364,7 @@
       }
       statusBanner.classList.remove('hidden');
       statusBanner.className =
-        'mb-3 px-3 py-2 rounded-lg border text-xs sm:text-sm font-medium flex items-center justify-between gap-2 ' +
+        'mb-4 px-3.5 py-2.5 rounded-lg border text-sm sm:text-base font-medium flex items-center justify-between gap-2 ' +
         (tone === 'error'
           ? 'border-red-200 bg-red-50 text-red-800'
           : tone === 'success'
@@ -408,7 +399,7 @@
     function autoResizeTextarea(el) {
       if (!el) return;
       el.style.height = 'auto';
-      const nextHeight = Math.min(Math.max(el.scrollHeight, 56), 124);
+      const nextHeight = Math.min(Math.max(el.scrollHeight, 68), 150);
       el.style.height = `${nextHeight}px`;
     }
 
@@ -434,6 +425,7 @@
       ocrProgressWrap.classList.add('hidden');
       tempPhotoBox.classList.add('hidden');
       photoInput.value = '';
+      cameraInput.value = '';
     }
 
     function refreshFilters() {
@@ -495,7 +487,7 @@
 
       if (filtered.length === 0) {
         logList.innerHTML =
-          '<div class="border border-slate-200 rounded-xl p-5 text-center text-sm text-slate-500">표시할 로그가 없습니다.</div>';
+          '<div class="border border-slate-200 rounded-xl p-6 text-center text-base text-slate-500">표시할 로그가 없습니다.</div>';
         return;
       }
 
@@ -503,77 +495,77 @@
         .map((item, idx) => {
           const titleText = item.MALFUNCTION || 'N/A';
           return `
-            <div class="border border-slate-200 rounded-xl p-3.5 sm:p-4 bg-white text-xs sm:text-sm leading-snug">
-              <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-2.5">
-                <div class="text-sm sm:text-base font-bold text-slate-900">
+            <div class="border border-slate-200 rounded-xl p-4 sm:p-5 bg-white text-sm sm:text-base leading-snug">
+              <div class="flex items-center justify-between border-b border-slate-200 pb-2.5 mb-3">
+                <div class="text-base sm:text-lg font-bold text-slate-900">
                   ${idx + 1}. MEL (Flight Maintenance Log)
                 </div>
-                <div class="text-sm font-bold text-emerald-700">
+                <div class="text-base font-bold text-emerald-700">
                   ${escapeHtml(item.ISSUE_DATE || '-')}
                 </div>
               </div>
 
-              <div class="text-sm sm:text-base font-extrabold text-slate-900 mb-3 uppercase">
+              <div class="text-base sm:text-lg font-extrabold text-slate-900 mb-3.5 uppercase">
                 ${escapeHtml(titleText)}
               </div>
 
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-2.5">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
                 <div>
-                  <div class="text-xs font-semibold text-slate-500">REG</div>
-                  <div class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(item.REG || 'N/A')}</div>
+                  <div class="text-xs sm:text-sm font-semibold text-slate-500">REG</div>
+                  <div class="text-base sm:text-lg font-bold text-slate-900">${escapeHtml(item.REG || 'N/A')}</div>
                 </div>
                 <div>
-                  <div class="text-xs font-semibold text-slate-500">ISSUE DATE</div>
-                  <div class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(item.ISSUE_DATE || 'N/A')}</div>
+                  <div class="text-xs sm:text-sm font-semibold text-slate-500">ISSUE DATE</div>
+                  <div class="text-base sm:text-lg font-bold text-slate-900">${escapeHtml(item.ISSUE_DATE || 'N/A')}</div>
                 </div>
                 <div>
-                  <div class="text-xs font-semibold text-slate-500">FML NO</div>
-                  <div class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(item.FML_NO || 'N/A')}</div>
+                  <div class="text-xs sm:text-sm font-semibold text-slate-500">FML NO</div>
+                  <div class="text-base sm:text-lg font-bold text-slate-900">${escapeHtml(item.FML_NO || 'N/A')}</div>
                 </div>
                 <div>
-                  <div class="text-xs font-semibold text-slate-500">ATA</div>
-                  <div class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(normalizeAtaChapter(item.ATA) || 'N/A')}</div>
-                </div>
-              </div>
-
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-2.5">
-                <div>
-                  <div class="text-xs font-semibold text-slate-500">FLIGHT NO</div>
-                  <div class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(item.FLIGHT_NO || 'N/A')}</div>
-                </div>
-                <div>
-                  <div class="text-xs font-semibold text-slate-500">SECTOR</div>
-                  <div class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(item.SECTOR || 'N/A')}</div>
-                </div>
-                <div>
-                  <div class="text-xs font-semibold text-slate-500">MEL/CDL/NEF</div>
-                  <div class="text-sm sm:text-base font-bold text-slate-900 break-all">${escapeHtml(item.MEL_CDL_NEF || 'N/A')}</div>
-                </div>
-                <div>
-                  <div class="text-xs font-semibold text-slate-500">CAT</div>
-                  <div class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(item.CAT || 'N/A')}</div>
+                  <div class="text-xs sm:text-sm font-semibold text-slate-500">ATA</div>
+                  <div class="text-base sm:text-lg font-bold text-slate-900">${escapeHtml(normalizeAtaChapter(item.ATA) || 'N/A')}</div>
                 </div>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-3">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
                 <div>
-                  <div class="text-xs font-semibold text-slate-500">DUE DATE</div>
-                  <div class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(item.DUE_DATE || 'N/A')}</div>
+                  <div class="text-xs sm:text-sm font-semibold text-slate-500">FLIGHT NO</div>
+                  <div class="text-base sm:text-lg font-bold text-slate-900">${escapeHtml(item.FLIGHT_NO || 'N/A')}</div>
                 </div>
                 <div>
-                  <div class="text-xs font-semibold text-slate-500">M Procedure</div>
-                  <div class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(item.M_PROCEDURE || 'N/A')}</div>
+                  <div class="text-xs sm:text-sm font-semibold text-slate-500">SECTOR</div>
+                  <div class="text-base sm:text-lg font-bold text-slate-900">${escapeHtml(item.SECTOR || 'N/A')}</div>
                 </div>
                 <div>
-                  <div class="text-xs font-semibold text-slate-500">AUTH</div>
-                  <div class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(item.AUTH || 'N/A')}</div>
+                  <div class="text-xs sm:text-sm font-semibold text-slate-500">MEL/CDL/NEF</div>
+                  <div class="text-base sm:text-lg font-bold text-slate-900 break-all">${escapeHtml(item.MEL_CDL_NEF || 'N/A')}</div>
+                </div>
+                <div>
+                  <div class="text-xs sm:text-sm font-semibold text-slate-500">CAT</div>
+                  <div class="text-base sm:text-lg font-bold text-slate-900">${escapeHtml(item.CAT || 'N/A')}</div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3.5">
+                <div>
+                  <div class="text-xs sm:text-sm font-semibold text-slate-500">DUE DATE</div>
+                  <div class="text-base sm:text-lg font-bold text-slate-900">${escapeHtml(item.DUE_DATE || 'N/A')}</div>
+                </div>
+                <div>
+                  <div class="text-xs sm:text-sm font-semibold text-slate-500">M Procedure</div>
+                  <div class="text-base sm:text-lg font-bold text-slate-900">${escapeHtml(item.M_PROCEDURE || 'N/A')}</div>
+                </div>
+                <div>
+                  <div class="text-xs sm:text-sm font-semibold text-slate-500">AUTH</div>
+                  <div class="text-base sm:text-lg font-bold text-slate-900">${escapeHtml(item.AUTH || 'N/A')}</div>
                 </div>
               </div>
 
               <button
                 type="button"
                 onclick="openDetail('${escapeHtml(item.id)}')"
-                class="border-2 border-emerald-600 text-emerald-700 hover:bg-emerald-50 font-bold text-sm px-3.5 py-1.5 rounded-lg"
+                class="border-2 border-emerald-600 text-emerald-700 hover:bg-emerald-50 font-bold text-base px-4 py-2 rounded-lg"
               >
                 로그 상세 확인
               </button>
@@ -607,7 +599,7 @@
       modalBody.innerHTML = rows
         .map(
           ([k, v]) => `
-          <div class="flex justify-between gap-3 border-b border-slate-100 pb-1.5">
+          <div class="flex justify-between gap-3 border-b border-slate-100 pb-2">
             <span class="font-bold text-slate-600">${escapeHtml(k)}</span>
             <span class="font-semibold text-slate-900 text-right break-all">${escapeHtml(v || 'N/A')}</span>
           </div>
@@ -648,21 +640,26 @@
       const m = upper.match(re);
       if (!m) return '';
       return m[1]
-        .split(/\s{2,}|\t|\b(?:REG|ISSUE\s*DATE|FML\s*NO|ATA|FLIGHT\s*NO|SECTOR|MEL\/CDL\/NEF|MEL|CDL|NEF|CAT|DUE\s*DATE|M\s*PROCEDURE|AUTH)\b/i)[0]
+        .split(/\s{2,}|\t|\b(?:REG|ISSUE\s*DATE|FML\s*NO|ATA|FLIGHT\s*NO|SECTOR|MEL\/CDL\/NEF|MEL|CDL|NEF|CAT|DUE\s*DATE|M\s*PROCEDURE|AUTH|MALFUNCTION|ACTION\s*TAKEN)\b/i)[0]
         .trim();
     }
 
     function parseOcrTextToFields(text) {
-      const upper = String(text || '').replace(/\r/g, '\n').toUpperCase();
+      const cleaned = String(text || '')
+        .replace(/[│┃|]/g, ' ')
+        .replace(/\r/g, '\n');
+      const upper = cleaned.toUpperCase();
       const updatedFields = [];
 
       const setField = (id, val) => {
         if (!val) return;
         const el = document.getElementById(id);
         if (el) {
-          el.value = String(val).trim();
+          const next = String(val).trim();
+          if (!next) return;
+          el.value = next;
           if (el.tagName === 'TEXTAREA') autoResizeTextarea(el);
-          updatedFields.push(id);
+          if (!updatedFields.includes(id)) updatedFields.push(id);
         }
       };
 
@@ -723,6 +720,10 @@
 
       const fmlLabeled = extractLabeledValue(upper, 'FML\s*NO|FML');
       if (fmlLabeled) setField('FML_NO', fmlLabeled);
+      else {
+        const fmlFallback = upper.match(/\b([K]\d{5,7})\b/);
+        if (fmlFallback) setField('FML_NO', fmlFallback[1]);
+      }
 
       const mProcLabeled = extractLabeledValue(upper, 'M[\s-]*PROCEDURE|M\s*PROC');
       if (mProcLabeled) setField('M_PROCEDURE', mProcLabeled);
@@ -730,14 +731,20 @@
       const authLabeled = extractLabeledValue(upper, 'AUTH|AUTHORIZED');
       if (authLabeled) setField('AUTH', authLabeled);
 
-      const malfMatch = upper.match(/(?:MALFUNCTION|DEFECT|DISCREPANCY)\s*[:#]?\s*([^\n]+(?:\n(?!ACTION\s*TAKEN|MEL|CAT|DUE|AUTH)[^\n]+)?)/i);
+      const malfMatch = upper.match(/(?:MALFUNCTION|DEFECT|DISCREPANCY)\s*[:#]?\s*([\s\S]*?)(?=\n\s*(?:ACTION\s*TAKEN|RECTIFICATION|CORRECTIVE\s*ACTION|MEL|CAT|DUE|AUTH)\b|$)/i);
       if (malfMatch && malfMatch[1]) {
-        setField('MALFUNCTION', malfMatch[1].replace(/\s*\n\s*/g, ' ').trim());
+        setField('MALFUNCTION', malfMatch[1].replace(/\s+/g, ' ').trim());
       }
 
-      const actMatch = upper.match(/(?:ACTION\s*TAKEN|RECTIFICATION|CORRECTIVE\s*ACTION)\s*[:#]?\s*([^\n]+(?:\n(?!MALFUNCTION|MEL|CAT|DUE|AUTH)[^\n]+)?)/i);
+      const actMatch = upper.match(/(?:ACTION\s*TAKEN|RECTIFICATION|CORRECTIVE\s*ACTION)\s*[:#]?\s*([\s\S]*?)(?=\n\s*(?:MALFUNCTION|MEL|CAT|DUE|AUTH)\b|$)/i);
       if (actMatch && actMatch[1]) {
-        setField('ACTION_TAKEN', actMatch[1].replace(/\s*\n\s*/g, ' ').trim());
+        setField('ACTION_TAKEN', actMatch[1].replace(/\s+/g, ' ').trim());
+      }
+
+      if (updatedFields.length === 0 && upper.trim()) {
+        const lines = upper.split('\n').map((l) => l.trim()).filter(Boolean);
+        if (lines[0]) setField('MALFUNCTION', lines[0]);
+        if (lines[1]) setField('ACTION_TAKEN', lines.slice(1).join(' '));
       }
 
       draftFilters = {
@@ -758,17 +765,21 @@
     }
 
     document.getElementById('reparseBtn').addEventListener('click', () => {
-      const src = rawOcrText.value || '';
-      ocrCharBadge.textContent = `${src.length}자`;
-      if (!src.trim()) {
-        setStatus('재추출할 OCR 원문이 비어 있습니다. 원문을 입력하거나 [샘플 테스트]를 눌러보세요.', 'error');
-        return;
-      }
-      const updated = parseOcrTextToFields(src);
-      if (updated.length > 0) {
-        setStatus(`원문 재추출 완료 (${updated.length}개 항목 반영: ${updated.join(', ')})`, 'success');
-      } else {
-        setStatus('원문에서 인식된 항목이 없습니다. REG/ATA/MALFUNCTION 등 라벨 형식을 확인해 주세요.', 'error');
+      try {
+        const src = rawOcrText.value || '';
+        ocrCharBadge.textContent = `${src.length}자`;
+        if (!src.trim()) {
+          setStatus('재추출할 OCR 원문이 비어 있습니다. 원문을 입력하거나 [샘플 테스트]를 눌러보세요.', 'error');
+          return;
+        }
+        const updated = parseOcrTextToFields(src);
+        if (updated.length > 0) {
+          setStatus(`원문 재추출 완료 (${updated.length}개 항목 반영: ${updated.join(', ')})`, 'success');
+        } else {
+          setStatus('원문에서 인식된 항목이 없습니다. 라벨(REG, ATA, MALFUNCTION 등)을 확인해 주세요.', 'error');
+        }
+      } catch (err) {
+        setStatus(`재추출 오류: ${err && err.message ? err.message : err}`, 'error');
       }
     });
 
@@ -877,10 +888,8 @@
       setStatus('로그가 저장되고 원본 사진은 즉시 삭제되었습니다.', 'success');
     });
 
-    photoInput.addEventListener('change', async (e) => {
-      const file = e.target.files && e.target.files[0];
+    async function handlePhotoFile(file) {
       if (!file) return;
-
       const reader = new FileReader();
       reader.onload = async () => {
         const dataUrl = String(reader.result || '');
@@ -919,7 +928,10 @@
         }
       };
       reader.readAsDataURL(file);
-    });
+    }
+
+    photoInput.addEventListener('change', (e) => handlePhotoFile(e.target.files && e.target.files[0]));
+    cameraInput.addEventListener('change', (e) => handlePhotoFile(e.target.files && e.target.files[0]));
 
     document.getElementById('MALFUNCTION').addEventListener('input', (e) => autoResizeTextarea(e.target));
     document.getElementById('ACTION_TAKEN').addEventListener('input', (e) => autoResizeTextarea(e.target));
