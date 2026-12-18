@@ -9,8 +9,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
-    html { font-size: 19px; }
-    @media (max-width: 640px) { html { font-size: 18px; } }
+    html { font-size: 21px; }
+    @media (max-width: 640px) { html { font-size: 20px; } }
   </style>
 </head>
 <body class="bg-white text-slate-900 antialiased text-base">
@@ -95,11 +95,11 @@
       </div>
 
       <!-- OCR 원문 확인 및 재추출 -->
-      <details id="ocrDrawer" open class="mb-4 border border-slate-200 rounded-lg bg-white">
-        <summary class="cursor-pointer px-3.5 py-2.5 text-base font-semibold text-slate-700 flex items-center justify-between">
+      <div id="ocrDrawer" class="mb-4 border border-slate-200 rounded-lg bg-white">
+        <div class="px-3.5 py-2.5 text-lg font-bold text-slate-800 flex items-center justify-between bg-slate-50 rounded-t-lg">
           <span>OCR 원문 확인 및 재추출</span>
           <span id="ocrCharBadge" class="text-sm font-bold px-2.5 py-0.5 rounded bg-slate-100 text-slate-700">0자</span>
-        </summary>
+        </div>
         <div class="p-3.5 border-t border-slate-100 space-y-3">
           <textarea
             id="rawOcrText"
@@ -108,15 +108,15 @@
             class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm sm:text-base font-mono bg-slate-50 leading-relaxed"
           ></textarea>
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <button type="button" id="sampleTestBtn" class="border border-slate-300 text-slate-700 hover:bg-slate-100 text-sm sm:text-base font-medium px-3.5 py-2 rounded-lg">
+            <button type="button" id="sampleTestBtn" class="relative z-10 pointer-events-auto touch-manipulation border border-slate-300 text-slate-700 hover:bg-slate-100 text-base sm:text-lg font-semibold px-4 py-2.5 rounded-lg cursor-pointer">
               샘플 테스트
             </button>
-            <button type="button" id="reparseBtn" class="bg-slate-800 hover:bg-slate-900 text-white text-sm sm:text-base font-semibold px-4 py-2 rounded-lg">
+            <button type="button" id="reparseBtn" class="relative z-10 pointer-events-auto touch-manipulation bg-slate-800 hover:bg-slate-900 active:bg-slate-950 text-white text-base sm:text-lg font-bold px-5 py-2.5 rounded-lg cursor-pointer">
               원문으로 다시 추출
             </button>
           </div>
         </div>
-      </details>
+      </div>
 
       <!-- 추출/입력 폼 -->
       <form id="logForm" class="space-y-3.5">
@@ -519,15 +519,16 @@
       const clean = String(text || '');
       rawOcrText.value = clean;
       ocrCharBadge.textContent = `${clean.length}자`;
-      if (clean.trim().length > 0) ocrDrawer.open = true;
+      
     }
 
     function handleReparseClick() {
       try {
-        const src = rawOcrText.value || '';
-        ocrCharBadge.textContent = `${src.length}자`;
+        const ta = document.getElementById('rawOcrText');
+        const src = ta ? (ta.value || '') : '';
+        if (ocrCharBadge) ocrCharBadge.textContent = `${src.length}자`;
         if (!src.trim()) {
-          setStatus('재추출할 OCR 원문이 비어 있습니다. 원문을 입력하거나 [샘플 테스트]를 눌러보세요.', 'error');
+          setStatus('원문 입력창이 비어 있습니다. 원문을 붙여넣거나 [샘플 테스트]를 눌러보세요.', 'error');
           return;
         }
         const updated = parseOcrTextToFields(src);
@@ -598,7 +599,21 @@
     document.getElementById('photoPickBtn').addEventListener('click', () => photoInput.click());
     document.getElementById('cameraPickBtn').addEventListener('click', () => cameraInput.click());
     document.getElementById('importJsonBtn').addEventListener('click', () => importJsonInput.click());
-    document.getElementById('reparseBtn').addEventListener('click', handleReparseClick);
+    const reparseBtnEl = document.getElementById('reparseBtn');
+    if (reparseBtnEl) {
+      reparseBtnEl.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        handleReparseClick();
+      });
+    }
+    document.addEventListener('click', (ev) => {
+      const btn = ev.target && ev.target.closest ? ev.target.closest('#reparseBtn') : null;
+      if (btn) {
+        ev.preventDefault();
+        handleReparseClick();
+      }
+    });
     document.getElementById('sampleTestBtn').addEventListener('click', handleSampleTestClick);
     document.getElementById('closeModalBtn').addEventListener('click', closeModal);
     document.getElementById('closeModalBtn2').addEventListener('click', closeModal);
