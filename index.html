@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>Work Performed Status</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+</head>
+<body class="bg-white text-slate-900 antialiased text-base">
+  <div class="max-w-3xl mx-auto px-3.5 py-5">
+    <!-- 최상단 타이틀 -->
+    <div class="flex items-center justify-between gap-2 mb-4">
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+        Work Performed Status
+      </h1>
+      <button
+        type="button"
+        id="installAppBtn"
+        class="hidden bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shrink-0"
+      >
+        앱 설치
+      </button>
+    </div>
+
+    <!-- Tail No & ATA Chapter 드롭박스 -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4">
+      <div class="border border-slate-300 rounded-full px-4 py-2 bg-white flex items-center gap-2">
+        <span class="text-sm font-semibold text-slate-700 shrink-0">Tail No:</span>
+        <select
+          id="tailFilter"
+          class="w-full text-sm bg-transparent text-slate-900 font-semibold focus:outline-none"
+        >
+          <option value="ALL">ALL</option>
+        </select>
+      </div>
+
+      <div class="border border-slate-300 rounded-full px-4 py-2 bg-white flex items-center gap-2">
+        <span class="text-sm font-semibold text-slate-700 shrink-0">ATA Chapter:</span>
+        <select
+          id="ataFilter"
+          class="w-full text-sm bg-transparent text-slate-900 font-semibold focus:outline-none"
+        >
+          <option value="ALL">ALL</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- 축소된 서브 헤더 -->
+    <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-4">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center justify-center w-5 h-5 rounded bg-blue-600 text-white text-xs font-bold">
+          L
+        </span>
+        <span class="text-sm sm:text-base font-bold text-slate-800 whitespace-nowrap">
+          Aircraft Flight/Cabin Log
+        </span>
+      </div>
+      <span id="recordCount" class="text-sm font-bold text-emerald-700">0건</span>
+    </div>
+
+    <!-- 사진 업로드 및 자동 OCR 추출 영역 -->
+    <div class="border border-slate-200 rounded-xl p-3.5 sm:p-4 mb-5 bg-slate-50/60">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3">
+        <div>
+          <label class="text-sm sm:text-base font-semibold text-slate-800 block">
+            정비 로그 사진 업로드
+          </label>
+          <span class="text-xs text-slate-600">
+            API 키 없이 브라우저 내 Tesseract.js OCR로 텍스트를 자동 추출합니다.
+          </span>
+        </div>
+        <div class="flex items-center gap-2">
+          <!-- 모바일 Chrome 호환: display:none 대신 버튼 클릭으로 직접 트리거 -->
+          <button
+            type="button"
+            id="photoSelectBtn"
+            class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-lg transition shrink-0"
+          >
+            사진 선택
+          </button>
+          <input
+            id="photoInput"
+            type="file"
+            accept="image/*"
+            style="position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); border:0;"
+          />
+        </div>
+      </div>
+
+      <!-- 공통 상태 메시지 바 -->
+      <div
+        id="statusBanner"
+        class="hidden mb-3 px-3 py-2 rounded-lg border border-blue-200 bg-blue-50 text-xs sm:text-sm font-medium text-blue-800 flex items-center justify-between gap-2"
+      >
+        <span id="extractStatus"></span>
+        <span id="statusTimestamp" class="text-xs text-blue-600 shrink-0"></span>
+      </div>
+
+      <!-- 임시 사진 미리보기 (저장 즉시 삭제됨) -->
+      <div id="tempPhotoBox" class="hidden mb-3">
+        <div class="flex items-center justify-between text-xs sm:text-sm text-slate-600 mb-1.5">
+          <span id="tempPhotoName" class="truncate max-w-[75%]"></span>
+          <span class="text-xs text-slate-500">저장 시 즉시 삭제</span>
+        </div>
+        <div id="ocrProgressWrap" class="hidden w-full bg-slate-200 rounded-full h-2 mb-2">
+          <div id="ocrProgressBar" class="bg-blue-600 h-2 rounded-full transition-all" style="width: 0%"></div>
+        </div>
+        <img
+          id="tempPhotoImg"
+          alt="임시 업로드 사진"
+          class="max-h-44 rounded-lg border border-slate-200 object-contain bg-white"
+        />
+      </div>
+
+      <!-- OCR 원문 확인 및 재추출 드로어 -->
+      <details id="ocrDrawer" open class="mb-3.5 border border-slate-200 rounded-lg bg-white">
+        <summary class="cursor-pointer px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 flex items-center justify-between">
+          <span>OCR 원문 확인 및 재추출</span>
+          <span id="ocrCharBadge" class="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">0자</span>
+        </summary>
+        <div class="p-3 border-t border-slate-100 space-y-2.5">
+          <textarea
+            id="rawOcrText"
+            rows="5"
+            placeholder="사진을 선택하면 OCR 원문이 여기에 표시됩니다. 직접 입력/수정 후 [원문으로 다시 추출]을 누르세요."
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs sm:text-sm font-mono bg-slate-50 leading-relaxed"
+          ></textarea>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button
+              type="button"
+              id="sampleTestBtn"
+              class="border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs sm:text-sm font-medium px-3 py-1.5 rounded-lg"
+            >
+              샘플 테스트
+            </button>
+            <button
+              type="button"
+              id="reparseBtn"
+              class="bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-lg"
+            >
+              원문으로 다시 추출
+            </button>
+          </div>
+        </div>
+      </details>
+
+      <!-- 추출/입력 폼 -->
+      <form id="logForm" class="space-y-3">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">REG</label>
+            <input id="REG" name="REG" type="text" placeholder="HL8596" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">ISSUE DATE</label>
+            <input id="ISSUE_DATE" name="ISSUE_DATE" type="text" placeholder="2026-12-18" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">FML NO</label>
+            <input id="FML_NO" name="FML_NO" type="text" placeholder="K017965" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">ATA</label>
+            <input id="ATA" name="ATA" type="text" placeholder="25" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">FLIGHT NO</label>
+            <input id="FLIGHT_NO" name="FLIGHT_NO" type="text" placeholder="RF301" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">SECTOR</label>
+            <input id="SECTOR" name="SECTOR" type="text" placeholder="ICN-KIX" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">MEL/CDL/NEF</label>
+            <input id="MEL_CDL_NEF" name="MEL_CDL_NEF" type="text" placeholder="N/A" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">CAT</label>
+            <input id="CAT" name="CAT" type="text" placeholder="C" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">DUE DATE</label>
+            <input id="DUE_DATE" name="DUE_DATE" type="text" placeholder="2026-12-31" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">M Procedure</label>
+            <input id="M_PROCEDURE" name="M_PROCEDURE" type="text" placeholder="N/A" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">AUTH</label>
+            <input id="AUTH" name="AUTH" type="text" placeholder="AMT" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Malfunction</label>
+          <textarea
+            id="MALFUNCTION"
+            name="MALFUNCTION"
+            rows="2"
+            placeholder="EMERGENCY BELL L'T NOT ILLUMINATED"
+            class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white resize-y min-h-[56px] max-h-[124px] leading-snug"
+          ></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">ACTION TAKEN</label>
+          <textarea
+            id="ACTION_TAKEN"
+            name="ACTION_TAKEN"
+            rows="2"
+            placeholder="CHECKED CIRCUIT AND APPLIED MEL"
+            class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white resize-y min-h-[56px] max-h-[124px] leading-snug"
+          ></textarea>
+        </div>
+
+        <div class="flex flex-wrap justify-between items-center gap-2 pt-1">
+          <div class="flex gap-2">
+            <button
+              type="button"
+              id="exportJsonBtn"
+              class="border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs sm:text-sm font-medium px-3 py-1.5 rounded-lg"
+            >
+              JSON 백업
+            </button>
+            <button
+              type="button"
+              id="importJsonBtn"
+              class="border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs sm:text-sm font-medium px-3 py-1.5 rounded-lg"
+            >
+              JSON 복원
+            </button>
+            <input
+              id="importJsonInput"
+              type="file"
+              accept=".json,application/json"
+              style="position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); border:0;"
+            />
+          </div>
+          <div class="flex gap-2">
+            <button
+              type="button"
+              id="clearFormBtn"
+              class="border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs sm:text-sm font-medium px-3.5 py-1.5 rounded-lg"
+            >
+              입력 초기화
+            </button>
+            <button
+              type="submit"
+              class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-4 py-1.5 rounded-lg"
+            >
+              저장 및 사진 삭제
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- 날짜 역순 리스트 -->
+    <div id="logList" class="space-y-3"></div>
+  </div>
+
+  <!-- 상세 확인 모달 -->
+  <div id="detailModal" class="fixed inset-0 bg-black/40 hidden items-center justify-center p-3 z-50">
+    <div class="bg-white rounded-xl max-w-lg w-full p-4 sm:p-5 border border-slate-200 shadow-lg">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-2.5 mb-3">
+        <h2 class="text-base sm:text-lg font-bold text-slate-900">로그 상세 확인</h2>
+        <button id="closeModalBtn" class="text-sm text-slate-500 hover:text-slate-800">닫기</button>
+      </div>
+      <div id="modalBody" class="space-y-2 text-sm"></div>
+      <div class="mt-4 pt-3 border-t border-slate-200 flex justify-between">
+        <button
+          id="deleteItemBtn"
+          class="bg-red-600 hover:bg-red-700 text-white text-sm font-medium px-3.5 py-1.5 rounded-lg"
+        >
+          삭제
+        </button>
+        <button
+          id="closeModalBtn2"
+          class="border border-slate-300 text-slate-700 text-sm px-3.5 py-1.5 rounded-lg"
+        >
+          확인
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Service Worker 등록 (정식 PWA 설치용)
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // 앱 설치 프롬프트 버튼 연동
+    let deferredPrompt = null;
+    const installAppBtn = document.getElementById('installAppBtn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installAppBtn.classList.remove('hidden');
+    });
+    installAppBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installAppBtn.classList.add('hidden');
+    });
+
+    const STORAGE_KEY = 'aircraft_flight_cabin_logs_v1';
+
+    let logs = [];
+    let draftFilters = { REG: '', ATA: '' };
+    let selectedModalId = null;
+
+    const tailFilter = document.getElementById('tailFilter');
+    const ataFilter = document.getElementById('ataFilter');
+    const recordCount = document.getElementById('recordCount');
+    const logList = document.getElementById('logList');
+    const logForm = document.getElementById('logForm');
+    const photoInput = document.getElementById('photoInput');
+    const photoSelectBtn = document.getElementById('photoSelectBtn');
+    const importJsonBtn = document.getElementById('importJsonBtn');
+    const importJsonInput = document.getElementById('importJsonInput');
+    const statusBanner = document.getElementById('statusBanner');
+    const statusTimestamp = document.getElementById('statusTimestamp');
+    const tempPhotoBox = document.getElementById('tempPhotoBox');
+    const tempPhotoImg = document.getElementById('tempPhotoImg');
+    const tempPhotoName = document.getElementById('tempPhotoName');
+    const extractStatus = document.getElementById('extractStatus');
+    const ocrProgressWrap = document.getElementById('ocrProgressWrap');
+    const ocrProgressBar = document.getElementById('ocrProgressBar');
+    const ocrDrawer = document.getElementById('ocrDrawer');
+    const rawOcrText = document.getElementById('rawOcrText');
+    const ocrCharBadge = document.getElementById('ocrCharBadge');
+
+    const detailModal = document.getElementById('detailModal');
+    const modalBody = document.getElementById('modalBody');
+
+    const MONTHS = {
+      JAN: '01', FEB: '02', MAR: '03', APR: '04', MAY: '05', JUN: '06',
+      JUL: '07', AUG: '08', SEP: '09', OCT: '10', NOV: '11', DEC: '12',
+    };
+
+    // 모바일 Chrome 안정성: 버튼 클릭 시 file input 직접 호출
+    photoSelectBtn.addEventListener('click', () => {
+      photoInput.value = '';
+      photoInput.click();
+    });
+    importJsonBtn.addEventListener('click', () => {
+      importJsonInput.value = '';
+      importJsonInput.click();
+    });
+
+    function setStatus(message, tone = 'info') {
+      if (!message) {
+        statusBanner.classList.add('hidden');
+        extractStatus.textContent = '';
+        statusTimestamp.textContent = '';
+        return;
+      }
+      statusBanner.classList.remove('hidden');
+      statusBanner.className =
+        'mb-3 px-3 py-2 rounded-lg border text-xs sm:text-sm font-medium flex items-center justify-between gap-2 ' +
+        (tone === 'error'
+          ? 'border-red-200 bg-red-50 text-red-800'
+          : tone === 'success'
+            ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+            : 'border-blue-200 bg-blue-50 text-blue-800');
+      extractStatus.textContent = message;
+      const now = new Date();
+      statusTimestamp.textContent = now.toTimeString().slice(0, 8);
+    }
+
+    function normalizeAtaChapter(raw) {
+      if (!raw) return '';
+      const m = String(raw).toUpperCase().match(/(\d{2})/);
+      return m ? m[1] : '';
+    }
+
+    function normalizeDateString(raw) {
+      if (!raw) return '';
+      const s = String(raw).trim().toUpperCase();
+      const iso = s.match(/\b(20\d{2})[-/.](0[1-9]|1[0-2])[-/.](0[1-9]|[12]\d|3[01])\b/);
+      if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
+      const dmy = s.match(/\b([0-3]?\d)\s*(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\s*(\d{2}|\d{4})\b/);
+      if (dmy) {
+        const day = dmy[1].padStart(2, '0');
+        const month = MONTHS[dmy[2]];
+        const year = dmy[3].length === 2 ? `20${dmy[3]}` : dmy[3];
+        return `${year}-${month}-${day}`;
+      }
+      return s;
+    }
+
+    function autoResizeTextarea(el) {
+      if (!el) return;
+      el.style.height = 'auto';
+      const nextHeight = Math.min(Math.max(el.scrollHeight, 56), 124);
+      el.style.height = `${nextHeight}px`;
+    }
+
+    function loadLogs() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        logs = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(logs)) logs = [];
+      } catch {
+        logs = [];
+      }
+    }
+
+    function saveLogs() {
+      const sanitized = logs.map(({ photo, image, tempPhoto, ...rest }) => rest);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(sanitized));
+    }
+
+    function purgeTempPhoto() {
+      tempPhotoImg.src = '';
+      tempPhotoName.textContent = '';
+      ocrProgressBar.style.width = '0%';
+      ocrProgressWrap.classList.add('hidden');
+      tempPhotoBox.classList.add('hidden');
+      photoInput.value = '';
+    }
+
+    function refreshFilters() {
+      const prevTail = tailFilter.value || 'ALL';
+      const prevAta = ataFilter.value || 'ALL';
+
+      const tails = Array.from(
+        new Set([
+          ...logs.map((item) => (item.REG || '').trim().toUpperCase()),
+          (draftFilters.REG || '').trim().toUpperCase(),
+        ].filter(Boolean))
+      ).sort();
+
+      const atas = Array.from(
+        new Set([
+          ...logs.map((item) => normalizeAtaChapter(item.ATA)),
+          normalizeAtaChapter(draftFilters.ATA),
+        ].filter(Boolean))
+      ).sort();
+
+      tailFilter.innerHTML =
+        '<option value="ALL">ALL</option>' +
+        tails.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+
+      ataFilter.innerHTML =
+        '<option value="ALL">ALL</option>' +
+        atas.map((a) => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+
+      tailFilter.value = tails.includes(prevTail) ? prevTail : 'ALL';
+      ataFilter.value = atas.includes(prevAta) ? prevAta : 'ALL';
+    }
+
+    function getComparableDateValue(item) {
+      const candidates = [item.ISSUE_DATE, item.DUE_DATE, item.createdAt].filter(Boolean);
+      for (const d of candidates) {
+        const parsed = Date.parse(d);
+        if (!Number.isNaN(parsed)) return parsed;
+      }
+      return 0;
+    }
+
+    function renderLogs() {
+      const selectedTail = tailFilter.value;
+      const selectedAta = ataFilter.value;
+
+      const filtered = logs
+        .filter((item) => {
+          const regMatch =
+            selectedTail === 'ALL' ||
+            (item.REG || '').trim().toUpperCase() === selectedTail;
+          const ataMatch =
+            selectedAta === 'ALL' ||
+            normalizeAtaChapter(item.ATA) === selectedAta;
+          return regMatch && ataMatch;
+        })
+        .sort((a, b) => getComparableDateValue(b) - getComparableDateValue(a));
+
+      recordCount.textContent = `${filtered.length}건`;
+
+      if (filtered.length === 0) {
+        logList.innerHTML =
+          '<div class="border border-slate-200 rounded-xl p-5 text-center text-sm text-slate-500">표시할 로그가 없습니다.</div>';
+        return;
+      }
+
+      logList.innerHTML = filtered
+        .map((item, idx) => {
+          const titleText = item.MALFUNCTION || 'N/A';
+          return `
+            <div class="border border-slate-200 rounded-xl p-3.5 sm:p-4 bg-white text-xs sm:text-sm leading-snug">
+              <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-2.5">
+                <div class="text-sm sm:text-base font-bold text-slate-900">
+                  ${idx + 1}. MEL (Flight Maintenance Log)
+                </div>
+                <div class="text-sm font-bold text-emerald-700">
+                  ${escapeHtml(item.ISSUE_DATE || '-')}
+                </div>
+              </div>
+
+              <div class="text-sm sm:text-base font-extrabold text-slate-900 mb-3 uppercase">
+                ${escapeHtml(titleText)}
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-2.5">
+                <div>
+                  <div class="text-xs font-semibold text-slate-500">REG</div>
+                  <div class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(item.REG || 'N/A')}</div>
+                </div>
+                <div>
+                  <div class="text-xs font-semibold text-slate-500">ISSUE DATE</div>
+                  <div class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(item.ISSUE_DATE || 'N/A')}</div>
+                </div>
+                <div>
+                  <div class="text-xs font-semibold text-slate-500">FML NO</div>
+                  <div class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(item.FML_NO || 'N/A')}</div>
+                </div>
+                <div>
+                  <div class="text-xs font-semibold text-slate-500">ATA</div>
+                  <div class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(normalizeAtaChapter(item.ATA) || 'N/A')}</div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-2.5">
+                <div>
+                  <div class="text-xs font-semibold text-slate-500">FLIGHT NO</div>
+                  <div class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(item.FLIGHT_NO || 'N/A')}</div>
+                </div>
+                <div>
+                  <div class="text-xs font-semibold text-slate-500">SECTOR</div>
+                  <div class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(item.SECTOR || 'N/A')}</div>
+                </div>
+                <div>
+                  <div class="text-xs font-semibold text-slate-500">MEL/CDL/NEF</div>
+                  <div class="text-sm sm:text-base font-bold text-slate-900 break-all">${escapeHtml(item.MEL_CDL_NEF || 'N/A')}</div>
+                </div>
+                <div>
+                  <div class="text-xs font-semibold text-slate-500">CAT</div>
+                  <div class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(item.CAT || 'N/A')}</div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-3">
+                <div>
+                  <div class="text-xs font-semibold text-slate-500">DUE DATE</div>
+                  <div class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(item.DUE_DATE || 'N/A')}</div>
+                </div>
+                <div>
+                  <div class="text-xs font-semibold text-slate-500">M Procedure</div>
+                  <div class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(item.M_PROCEDURE || 'N/A')}</div>
+                </div>
+                <div>
+                  <div class="text-xs font-semibold text-slate-500">AUTH</div>
+                  <div class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(item.AUTH || 'N/A')}</div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onclick="openDetail('${escapeHtml(item.id)}')"
+                class="border-2 border-emerald-600 text-emerald-700 hover:bg-emerald-50 font-bold text-sm px-3.5 py-1.5 rounded-lg"
+              >
+                로그 상세 확인
+              </button>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    window.openDetail = function (id) {
+      const target = logs.find((item) => item.id === id);
+      if (!target) return;
+      selectedModalId = id;
+
+      const rows = [
+        ['REG', target.REG],
+        ['ISSUE DATE', target.ISSUE_DATE],
+        ['FML NO', target.FML_NO],
+        ['ATA', normalizeAtaChapter(target.ATA)],
+        ['FLIGHT NO', target.FLIGHT_NO],
+        ['SECTOR', target.SECTOR],
+        ['MEL/CDL/NEF', target.MEL_CDL_NEF],
+        ['CAT', target.CAT],
+        ['DUE DATE', target.DUE_DATE],
+        ['M Procedure', target.M_PROCEDURE],
+        ['AUTH', target.AUTH],
+        ['Malfunction', target.MALFUNCTION],
+        ['ACTION TAKEN', target.ACTION_TAKEN],
+      ];
+
+      modalBody.innerHTML = rows
+        .map(
+          ([k, v]) => `
+          <div class="flex justify-between gap-3 border-b border-slate-100 pb-1.5">
+            <span class="font-bold text-slate-600">${escapeHtml(k)}</span>
+            <span class="font-semibold text-slate-900 text-right break-all">${escapeHtml(v || 'N/A')}</span>
+          </div>
+        `
+        )
+        .join('');
+
+      detailModal.classList.remove('hidden');
+      detailModal.classList.add('flex');
+    };
+
+    function closeModal() {
+      selectedModalId = null;
+      detailModal.classList.add('hidden');
+      detailModal.classList.remove('flex');
+    }
+
+    function preprocessForOcr(dataUrl) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = img.width < 1200 ? 1.5 : 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.filter = 'contrast(135%) brightness(105%) grayscale(100%)';
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL('image/png'));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    function extractLabeledValue(upper, labelsRegex) {
+      const re = new RegExp(`(?:${labelsRegex})\s*[:#\-]?\s*([^\n]+)`, 'i');
+      const m = upper.match(re);
+      if (!m) return '';
+      return m[1]
+        .split(/\s{2,}|\t|\b(?:REG|ISSUE\s*DATE|FML\s*NO|ATA|FLIGHT\s*NO|SECTOR|MEL\/CDL\/NEF|MEL|CDL|NEF|CAT|DUE\s*DATE|M\s*PROCEDURE|AUTH)\b/i)[0]
+        .trim();
+    }
+
+    function parseOcrTextToFields(text) {
+      const upper = String(text || '').replace(/\r/g, '\n').toUpperCase();
+      const updatedFields = [];
+
+      const setField = (id, val) => {
+        if (!val) return;
+        const el = document.getElementById(id);
+        if (el) {
+          el.value = String(val).trim();
+          if (el.tagName === 'TEXTAREA') autoResizeTextarea(el);
+          updatedFields.push(id);
+        }
+      };
+
+      const regLabeled = extractLabeledValue(upper, 'REG|TAIL\s*NO|REGISTRATION');
+      const regMatch = regLabeled
+        ? regLabeled.match(/\b(HL\d{4}|JA\d{4}[A-Z]?|B-\d{4}|N\d{3,5}[A-Z]{0,2})\b/) || [null, regLabeled]
+        : upper.match(/\b(HL\d{4}|JA\d{4}[A-Z]?|B-\d{4}|N\d{3,5}[A-Z]{0,2})\b/);
+      if (regMatch && regMatch[1]) setField('REG', regMatch[1]);
+
+      const ataLabeled = extractLabeledValue(upper, 'ATA(?:\s*CHAPTER)?');
+      const ataMatch = ataLabeled
+        ? [null, normalizeAtaChapter(ataLabeled)]
+        : upper.match(/ATA\s*[:#]?\s*(\d{2})(?:[-\s]\d{2})?|\b([2-8]\d)(?:-\d{2})?\b/);
+      if (ataMatch) {
+        const normAta = normalizeAtaChapter(ataMatch[1] || ataMatch[2]);
+        if (normAta) setField('ATA', normAta);
+      }
+
+      const fltLabeled = extractLabeledValue(upper, 'FLT\s*NO|FLIGHT\s*NO|FLIGHT');
+      const fltMatch = fltLabeled
+        ? [null, fltLabeled.replace(/\s+/g, '')]
+        : upper.match(/(?:FLT|FLIGHT)\s*(?:NO)?\s*[:#]?\s*([A-Z]{2}\s*\d{2,4})/);
+      if (fltMatch && fltMatch[1]) setField('FLIGHT_NO', fltMatch[1].replace(/\s+/g, ''));
+
+      const sectorLabeled = extractLabeledValue(upper, 'SECTOR|ROUTE');
+      const sectorMatch = sectorLabeled
+        ? [null, sectorLabeled.replace(/\s+/g, '').replace('/', '-')]
+        : upper.match(/\b([A-Z]{3}\s*[-\/]\s*[A-Z]{3})\b/);
+      if (sectorMatch && sectorMatch[1]) setField('SECTOR', sectorMatch[1].replace(/\s+/g, '').replace('/', '-'));
+
+      const melLabeled = extractLabeledValue(upper, 'MEL\/CDL\/NEF|MEL|CDL|NEF');
+      if (melLabeled) setField('MEL_CDL_NEF', melLabeled);
+
+      const catLabeled = extractLabeledValue(upper, 'CAT(?:EGORY)?');
+      const catMatch = catLabeled
+        ? catLabeled.match(/\b([ABCD])\b/) || [null, catLabeled]
+        : upper.match(/\bCAT(?:EGORY)?\s*[:#]?\s*([ABCD])\b/);
+      if (catMatch && catMatch[1]) setField('CAT', catMatch[1]);
+
+      const issueLabeled = extractLabeledValue(upper, 'ISSUE\s*DATE|DATE');
+      const dueLabeled = extractLabeledValue(upper, 'DUE\s*DATE');
+      const rawDates = [
+        ...(upper.match(/\b20\d{2}[-/.](?:0[1-9]|1[0-2])[-/.](?:0[1-9]|[12]\d|3[01])\b/g) || []),
+        ...(upper.match(/\b[0-3]?\d\s*(?:JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\s*(?:\d{2}|\d{4})\b/g) || []),
+      ];
+
+      if (issueLabeled) {
+        setField('ISSUE_DATE', normalizeDateString(issueLabeled));
+      } else if (rawDates[0]) {
+        setField('ISSUE_DATE', normalizeDateString(rawDates[0]));
+      }
+
+      if (dueLabeled) {
+        setField('DUE_DATE', normalizeDateString(dueLabeled));
+      } else if (rawDates[1]) {
+        setField('DUE_DATE', normalizeDateString(rawDates[1]));
+      }
+
+      const fmlLabeled = extractLabeledValue(upper, 'FML\s*NO|FML');
+      if (fmlLabeled) setField('FML_NO', fmlLabeled);
+
+      const mProcLabeled = extractLabeledValue(upper, 'M[\s-]*PROCEDURE|M\s*PROC');
+      if (mProcLabeled) setField('M_PROCEDURE', mProcLabeled);
+
+      const authLabeled = extractLabeledValue(upper, 'AUTH|AUTHORIZED');
+      if (authLabeled) setField('AUTH', authLabeled);
+
+      const malfMatch = upper.match(/(?:MALFUNCTION|DEFECT|DISCREPANCY)\s*[:#]?\s*([^\n]+(?:\n(?!ACTION\s*TAKEN|MEL|CAT|DUE|AUTH)[^\n]+)?)/i);
+      if (malfMatch && malfMatch[1]) {
+        setField('MALFUNCTION', malfMatch[1].replace(/\s*\n\s*/g, ' ').trim());
+      }
+
+      const actMatch = upper.match(/(?:ACTION\s*TAKEN|RECTIFICATION|CORRECTIVE\s*ACTION)\s*[:#]?\s*([^\n]+(?:\n(?!MALFUNCTION|MEL|CAT|DUE|AUTH)[^\n]+)?)/i);
+      if (actMatch && actMatch[1]) {
+        setField('ACTION_TAKEN', actMatch[1].replace(/\s*\n\s*/g, ' ').trim());
+      }
+
+      draftFilters = {
+        REG: document.getElementById('REG').value,
+        ATA: document.getElementById('ATA').value,
+      };
+      refreshFilters();
+      return updatedFields;
+    }
+
+    function updateOcrDrawer(text) {
+      const clean = String(text || '');
+      rawOcrText.value = clean;
+      ocrCharBadge.textContent = `${clean.length}자`;
+      if (clean.trim().length > 0) {
+        ocrDrawer.open = true;
+      }
+    }
+
+    document.getElementById('reparseBtn').addEventListener('click', () => {
+      const src = rawOcrText.value || '';
+      ocrCharBadge.textContent = `${src.length}자`;
+      if (!src.trim()) {
+        setStatus('재추출할 OCR 원문이 비어 있습니다. 원문을 입력하거나 [샘플 테스트]를 눌러보세요.', 'error');
+        return;
+      }
+      const updated = parseOcrTextToFields(src);
+      if (updated.length > 0) {
+        setStatus(`원문 재추출 완료 (${updated.length}개 항목 반영: ${updated.join(', ')})`, 'success');
+      } else {
+        setStatus('원문에서 인식된 항목이 없습니다. REG/ATA/MALFUNCTION 등 라벨 형식을 확인해 주세요.', 'error');
+      }
+    });
+
+    document.getElementById('sampleTestBtn').addEventListener('click', () => {
+      const sample = [
+        'REG: HL8596  ISSUE DATE: 18 DEC 2026  FML NO: K017965  ATA: 25-60',
+        'FLIGHT NO: RF301  SECTOR: ICN-KIX  MEL/CDL/NEF: 25-60-01  CAT: C',
+        'DUE DATE: 31 DEC 2026  M PROCEDURE: M-25-60  AUTH: AMT',
+        "MALFUNCTION: EMERGENCY BELL L'T NOT ILLUMINATED",
+        'ACTION TAKEN: CHECKED CIRCUIT AND APPLIED MEL',
+      ].join('\n');
+      updateOcrDrawer(sample);
+      const updated = parseOcrTextToFields(sample);
+      setStatus(`샘플 데이터 추출 완료 (${updated.length}개 항목 반영)`, 'success');
+    });
+
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('closeModalBtn2').addEventListener('click', closeModal);
+    document.getElementById('deleteItemBtn').addEventListener('click', () => {
+      if (!selectedModalId) return;
+      logs = logs.filter((item) => item.id !== selectedModalId);
+      saveLogs();
+      refreshFilters();
+      renderLogs();
+      closeModal();
+      setStatus('선택한 로그를 삭제했습니다.', 'info');
+    });
+
+    document.getElementById('clearFormBtn').addEventListener('click', () => {
+      logForm.reset();
+      draftFilters = { REG: '', ATA: '' };
+      updateOcrDrawer('');
+      purgeTempPhoto();
+      autoResizeTextarea(document.getElementById('MALFUNCTION'));
+      autoResizeTextarea(document.getElementById('ACTION_TAKEN'));
+      refreshFilters();
+      setStatus('입력 폼과 임시 사진을 초기화했습니다.', 'info');
+    });
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(logs, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `flightlog-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setStatus(`JSON 백업 완료 (${logs.length}건)`, 'success');
+    });
+
+    importJsonInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '[]'));
+          if (!Array.isArray(parsed)) return;
+          logs = parsed.map(({ photo, image, tempPhoto, ...rest }) => rest);
+          saveLogs();
+          refreshFilters();
+          renderLogs();
+          setStatus(`JSON 복원 완료 (${logs.length}건)`, 'success');
+        } catch {
+          setStatus('올바른 JSON 백업 파일이 아닙니다.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    logForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(logForm);
+
+      const record = {
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        createdAt: new Date().toISOString(),
+        REG: (fd.get('REG') || '').trim().toUpperCase(),
+        ISSUE_DATE: normalizeDateString(fd.get('ISSUE_DATE') || ''),
+        FML_NO: (fd.get('FML_NO') || '').trim().toUpperCase(),
+        ATA: normalizeAtaChapter(fd.get('ATA') || ''),
+        FLIGHT_NO: (fd.get('FLIGHT_NO') || '').trim().toUpperCase(),
+        SECTOR: (fd.get('SECTOR') || '').trim().toUpperCase(),
+        MEL_CDL_NEF: (fd.get('MEL_CDL_NEF') || '').trim().toUpperCase(),
+        CAT: (fd.get('CAT') || '').trim().toUpperCase(),
+        DUE_DATE: normalizeDateString(fd.get('DUE_DATE') || ''),
+        M_PROCEDURE: (fd.get('M_PROCEDURE') || '').trim().toUpperCase(),
+        AUTH: (fd.get('AUTH') || '').trim().toUpperCase(),
+        MALFUNCTION: (fd.get('MALFUNCTION') || '').trim().toUpperCase(),
+        ACTION_TAKEN: (fd.get('ACTION_TAKEN') || '').trim().toUpperCase(),
+      };
+
+      logs.unshift(record);
+      draftFilters = { REG: '', ATA: '' };
+      saveLogs();
+
+      purgeTempPhoto();
+      updateOcrDrawer('');
+      logForm.reset();
+      autoResizeTextarea(document.getElementById('MALFUNCTION'));
+      autoResizeTextarea(document.getElementById('ACTION_TAKEN'));
+
+      refreshFilters();
+      renderLogs();
+      setStatus('로그가 저장되고 원본 사진은 즉시 삭제되었습니다.', 'success');
+    });
+
+    photoInput.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const dataUrl = String(reader.result || '');
+        tempPhotoImg.src = dataUrl;
+        tempPhotoName.textContent = file.name;
+        tempPhotoBox.classList.remove('hidden');
+
+        if (typeof Tesseract === 'undefined') {
+          setStatus('오프라인 상태: OCR 엔진을 불러오지 못해 수동 입력이 필요합니다.', 'error');
+          return;
+        }
+
+        ocrProgressWrap.classList.remove('hidden');
+        ocrProgressBar.style.width = '10%';
+        setStatus('전처리 및 OCR 준비 중...', 'info');
+
+        try {
+          const processed = await preprocessForOcr(dataUrl);
+          const result = await Tesseract.recognize(processed, 'eng', {
+            logger: (m) => {
+              if (m.status === 'recognizing text') {
+                const pct = Math.round((m.progress || 0) * 100);
+                ocrProgressBar.style.width = `${pct}%`;
+                setStatus(`텍스트 추출 중... ${pct}%`, 'info');
+              }
+            },
+          });
+
+          const text = (result && result.data && result.data.text) || '';
+          updateOcrDrawer(text);
+          const updated = parseOcrTextToFields(text);
+          ocrProgressBar.style.width = '100%';
+          setStatus(`추출 완료 (${updated.length}개 항목 반영, 필요시 수정 후 저장하세요)`, 'success');
+        } catch (err) {
+          setStatus(`OCR 실패: 수동 입력해 주세요 (${err.message})`, 'error');
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('MALFUNCTION').addEventListener('input', (e) => autoResizeTextarea(e.target));
+    document.getElementById('ACTION_TAKEN').addEventListener('input', (e) => autoResizeTextarea(e.target));
+    rawOcrText.addEventListener('input', () => {
+      ocrCharBadge.textContent = `${rawOcrText.value.length}자`;
+    });
+
+    tailFilter.addEventListener('change', renderLogs);
+    ataFilter.addEventListener('change', renderLogs);
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    loadLogs();
+    refreshFilters();
+    renderLogs();
+  </script>
+</body>
+</html>
